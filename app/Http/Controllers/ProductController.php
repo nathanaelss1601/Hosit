@@ -11,23 +11,21 @@ class ProductController extends Controller
 {
     public function index()
     {
-        $products = Product::with('category')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+        $products = Product::with('category')->paginate(20);
         
         return view('products.index', compact('products'));
     }
 
     public function create()
     {
-        $categories = Category::where('is_active', true)->get();
+        $categories = Category::all();
         return view('products.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => 'nullable|exists:Categories,CategoryId',
             'name' => 'required|string|max:150',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
@@ -55,7 +53,7 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = Product::findOrFail($id);
-        $categories = Category::where('is_active', true)->get();
+        $categories = Category::all();
         return view('products.edit', compact('product', 'categories'));
     }
 
@@ -64,7 +62,7 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         $validated = $request->validate([
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => 'nullable|exists:Categories,CategoryId',
             'name' => 'required|string|max:150',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',

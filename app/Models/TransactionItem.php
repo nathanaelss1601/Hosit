@@ -2,39 +2,35 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class TransactionItem extends Model
+class TransactionItem extends TransactionDetail
 {
-    protected $fillable = [
-        'transaction_id',
-        'product_id',
-        'product_name',
-        'quantity',
-        'price',
-        'cost',
-        'subtotal',
-        'notes',
-    ];
-
-    protected $casts = [
-        'price' => 'decimal:2',
-        'cost' => 'decimal:2',
-        'subtotal' => 'decimal:2',
-    ];
-
-    public function transaction()
+    public function getIdAttribute()
     {
-        return $this->belongsTo(Transaction::class);
+        return $this->getRawOriginal('DetailID');
+    }
+
+    public function getTransactionIdAttribute()
+    {
+        return $this->getRawOriginal('TransactionID');
+    }
+
+    public function getProductIdAttribute()
+    {
+        return $this->getRawOriginal('MenuID');
+    }
+
+    public function getProductNameAttribute()
+    {
+        return $this->menu?->name;
+    }
+
+    public function getSubtotalAttribute(): float
+    {
+        return (float) $this->getRawOriginal('SubtotalPrice');
     }
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
-    }
-
-    public function getProfitAttribute()
-    {
-        return ($this->price - $this->cost) * $this->quantity;
+        return $this->menu();
     }
 }

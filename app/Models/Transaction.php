@@ -6,65 +6,105 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
+    protected $table = 'Transactions';
+    protected $primaryKey = 'TransactionID';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
+
     protected $fillable = [
-        'invoice_number',
-        'user_id',
-        'customer_name',
-        'subtotal',
-        'tax',
-        'discount',
-        'total',
-        'payment_method',
-        'payment_amount',
-        'change_amount',
-        'status',
-        'notes',
+        'TransactionID', 'UserID', 'TransactionDate', 'DiscountID', 'DiscountType',
+        'DiscountAmount', 'DiscountReason', 'SubTotal', 'TotalAmount', 'PaymentMethod',
     ];
 
     protected $casts = [
-        'subtotal' => 'decimal:2',
-        'tax' => 'decimal:2',
-        'discount' => 'decimal:2',
-        'total' => 'decimal:2',
-        'payment_amount' => 'decimal:2',
-        'change_amount' => 'decimal:2',
+        'TransactionDate' => 'date',
+        'DiscountAmount' => 'float',
+        'SubTotal' => 'float',
+        'TotalAmount' => 'float',
     ];
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'UserID', 'UserID');
     }
 
+    public function discount()
+    {
+        return $this->belongsTo(Discount::class, 'DiscountID', 'DiscountID');
+    }
 
+    public function details()
+    {
+        return $this->hasMany(TransactionDetail::class, 'TransactionID', 'TransactionID');
+    }
+
+    // Backward-compatible alias used by existing reports/controllers.
     public function items()
     {
-        return $this->hasMany(TransactionItem::class);
+        return $this->details();
     }
 
-    public static function generateInvoiceNumber()
+    public function getTotalAttribute(): float
     {
-        $prefix = 'INV';
-        $date = now()->format('Ymd');
-        $lastTransaction = self::whereDate('created_at', now()->toDateString())
-            ->orderBy('id', 'desc')
-            ->first();
-        
-        $number = $lastTransaction ? (int) substr($lastTransaction->invoice_number, -4) + 1 : 1;
-        
-        return $prefix . $date . str_pad($number, 4, '0', STR_PAD_LEFT);
+        return (float) $this->getRawOriginal('TotalAmount');
     }
 
-    public function getTotalProfitAttribute()
+    public function getSubtotalAttribute(): float
     {
-        return $this->items->sum(function ($item) {
-            return ($item->price - $item->cost) * $item->quantity;
-        });
+        return (float) $this->getRawOriginal('SubTotal');
     }
 
-    public function getTotalCostAttribute()
+    public function getPaymentMethodAttribute(): ?string
     {
-        return $this->items->sum(function ($item) {
-            return $item->cost * $item->quantity;
-        });
+        return $this->getAttributeFromArray('PaymentMethod');
+    }
+
+    // Compatibility aliases for existing dashboard and reporting queries.
+    public function getIdAttribute()
+    {
+        return $this->getRawOriginal('TransactionID');
+    }
+
+    public function getCreatedAtAttribute()
+    {
+        $date = $this->getAttribute('TransactionDate');
+
+        return $date instanceof \Carbon\Carbon ? $date : \Carbon\Carbon::parse($date);
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return 'completed';
+    }
+
+    public function getInvoiceNumberAttribute(): string
+    {
+        return (string) $this->getRawOriginal('TransactionID');
+    }
+
+    public function getCustomerNameAttribute(): string
+    {
+        return '';
+    }
+
+    public function getTaxAttribute(): float
+    {
+        return 0.0;
+    }
+
+    public function getDiscountAttribute(): float
+    {
+        return (float) $this->getRawOriginal('DiscountAmount');
+    }
+
+    public function getPaymentAmountAttribute(): float
+    {
+        return (float) $this->getRawOriginal('TotalAmount');
+    }
+
+    public function getChangeAmountAttribute(): float
+    {
+        return 0.0;
     }
 }

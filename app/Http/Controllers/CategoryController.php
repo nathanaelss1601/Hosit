@@ -9,8 +9,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount('products')
-            ->orderBy('created_at', 'desc')
+        $categories = Category::withCount('menus')
             ->get();
         
         return view('categories.index', compact('categories'));
@@ -24,12 +23,13 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'description' => 'nullable|string',
-            'is_active' => 'boolean',
+            'name' => 'required|string|max:255|unique:Categories,CategoryName',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah digunakan.',
         ]);
 
-        Category::create($validated);
+        Category::create(['name' => $validated['name']]);
 
         return redirect()->route('categories.index')
             ->with('success', 'Kategori berhasil ditambahkan!');
@@ -37,7 +37,7 @@ class CategoryController extends Controller
 
     public function show($id)
     {
-        $category = Category::with('products')->findOrFail($id);
+        $category = Category::with('menus')->findOrFail($id);
         return view('categories.show', compact('category'));
     }
 
@@ -52,12 +52,13 @@ class CategoryController extends Controller
         $category = Category::findOrFail($id);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'description' => 'nullable|string',
-            'is_active' => 'boolean',
+            'name' => 'required|string|max:255|unique:Categories,CategoryName,' . $category->CategoryId . ',CategoryId',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah digunakan.',
         ]);
 
-        $category->update($validated);
+        $category->update(['name' => $validated['name']]);
 
         return redirect()->route('categories.index')
             ->with('success', 'Kategori berhasil diupdate!');

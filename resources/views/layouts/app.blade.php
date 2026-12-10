@@ -275,14 +275,16 @@
             <!-- Sidebar -->
             <div class="col-md-2 sidebar">
                 <nav class="nav flex-column">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                        <i class="bi bi-speedometer2"></i> Dashboard
-                    </a>
-                    
-                    <a class="nav-link {{ request()->routeIs('pos') ? 'active' : '' }}" href="{{ route('pos') }}">
-                        <i class="bi bi-cart-check"></i> POS
-                    </a>
-                    
+                    @if(!auth()->user()->isStockist())
+                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+
+                        <a class="nav-link {{ request()->routeIs('pos') ? 'active' : '' }}" href="{{ route('pos') }}">
+                            <i class="bi bi-cart-check"></i> POS
+                        </a>
+                    @endif
+
                     <a class="nav-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}" href="{{ route('transactions.index') }}">
                         <i class="bi bi-receipt"></i> Transaksi
                     </a>
@@ -303,18 +305,41 @@
                             <i class="bi bi-box-seam"></i> Produk
                         </a>
                         
+                        <a class="nav-link {{ request()->routeIs('recipes.*') ? 'active' : '' }}" href="{{ route('recipes.index') }}">
+                            <i class="bi bi-journal-text"></i> Resep Menu
+                        </a>
+
+                        <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
+                            <i class="bi bi-person-badge"></i> Karyawan
+                        </a>
+
+                        <a class="nav-link {{ request()->routeIs('stocks.*') ? 'active' : '' }}" href="{{ route('stocks.index') }}">
+                            <i class="bi bi-boxes"></i> Stok
+                        </a>
+
                         <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
                             <i class="bi bi-tags"></i> Kategori
                         </a>
-                        
-                        
+                    @endif
 
-                        <a class="nav-link {{ request()->routeIs('employees.*') ? 'active' : '' }}" href="{{ route('employees.index') }}">
-                            <i class="bi bi-people"></i> Karyawan
+                    @if(auth()->user()->isStockist())
+                        <hr style="border-color: var(--primary-yellow);">
+                        <small class="text-muted px-3 mb-2">STOCKIST</small>
+
+                        <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
+                            <i class="bi bi-box-seam"></i> Produk
                         </a>
 
-                        <a class="nav-link {{ request()->routeIs('employees.attendance-log') ? 'active' : '' }}" href="{{ route('employees.attendance-log') }}">
-                            <i class="bi bi-calendar-check"></i> Absensi
+                        <a class="nav-link {{ request()->routeIs('recipes.*') ? 'active' : '' }}" href="{{ route('recipes.index') }}">
+                            <i class="bi bi-journal-text"></i> Resep Menu
+                        </a>
+
+                        <a class="nav-link {{ request()->routeIs('stocks.*') ? 'active' : '' }}" href="{{ route('stocks.index') }}">
+                            <i class="bi bi-boxes"></i> Stok
+                        </a>
+
+                        <a class="nav-link {{ request()->routeIs('reports.stock-prediction') ? 'active' : '' }}" href="{{ route('reports.stock-prediction') }}">
+                            <i class="bi bi-graph-up"></i> Prediksi Stok
                         </a>
                     @endif
                 </nav>

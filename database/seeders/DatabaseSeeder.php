@@ -2,11 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Category;
-use App\Models\Product;
-use App\Models\Table as RestaurantTable;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Menu;
+use App\Models\User;
+use App\Models\Recipe;
+use App\Models\Stock;
+use App\Models\StockBatch;
+use App\Models\StockLog;
+use App\Models\Supplier;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -18,60 +21,146 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Create Admin User
-        User::create([
-            'name' => 'Administrator',
-            'email' => 'admin@restaurant.com',
-            'password' => Hash::make('admin123'),
-            'role' => 'admin',
-            'phone' => '081234567890',
-            'is_active' => true,
-        ]);
+        User::updateOrCreate(
+            ['UserID' => 'USR0000001'],
+            [
+                'Name' => 'Administrator',
+                'Email' => 'admin@restaurant.com',
+                'Password' => Hash::make('admin123'),
+                'PhoneNumber' => 8123456789,
+                'Role' => 'admin',
+            ]
+        );
 
         // Create Kasir User
-        User::create([
-            'name' => 'Kasir 1',
-            'email' => 'kasir@restaurant.com',
-            'password' => Hash::make('kasir123'),
-            'role' => 'kasir',
-            'phone' => '081234567891',
-            'is_active' => true,
-        ]);
+        User::updateOrCreate(
+            ['UserID' => 'USR0000002'],
+            [
+                'Name' => 'Kasir 1',
+                'Email' => 'kasir@restaurant.com',
+                'Password' => Hash::make('kasir123'),
+                'PhoneNumber' => 8123456790,
+                'Role' => 'kasir',
+            ]
+        );
 
         // Create Categories
         $categories = [
-            ['name' => 'Makanan', 'description' => 'Menu makanan utama', 'is_active' => true],
-            ['name' => 'Minuman', 'description' => 'Menu minuman', 'is_active' => true],
-            ['name' => 'Snack', 'description' => 'Menu snack dan cemilan', 'is_active' => true],
-            ['name' => 'Dessert', 'description' => 'Menu penutup', 'is_active' => true],
+            'CAT0000001' => 'Makanan',
+            'CAT0000002' => 'Minuman',
+            'CAT0000003' => 'Snack',
+            'CAT0000004' => 'Dessert',
         ];
 
-        foreach ($categories as $category) {
-            Category::create($category);
+        foreach ($categories as $id => $name) {
+            Category::updateOrCreate(
+                ['CategoryId' => $id],
+                ['CategoryName' => $name]
+            );
         }
 
-        // Create Products
-        $products = [
-            ['category_id' => 1, 'name' => 'Nasi Goreng', 'description' => 'Nasi goreng spesial dengan telur', 'price' => 25000, 'cost' => 10000, 'stock' => 100, 'is_available' => true],
-            ['category_id' => 1, 'name' => 'Mie Goreng', 'description' => 'Mie goreng pedas', 'price' => 20000, 'cost' => 8000, 'stock' => 100, 'is_available' => true],
-            ['category_id' => 1, 'name' => 'Ayam Bakar', 'description' => 'Ayam bakar dengan sambal', 'price' => 30000, 'cost' => 15000, 'stock' => 50, 'is_available' => true],
-            ['category_id' => 2, 'name' => 'Es Teh Manis', 'description' => 'Teh manis dingin', 'price' => 5000, 'cost' => 2000, 'stock' => 200, 'is_available' => true],
-            ['category_id' => 2, 'name' => 'Es Jeruk', 'description' => 'Jeruk peras segar', 'price' => 8000, 'cost' => 3000, 'stock' => 150, 'is_available' => true],
-            ['category_id' => 2, 'name' => 'Kopi Hitam', 'description' => 'Kopi hitam panas', 'price' => 10000, 'cost' => 4000, 'stock' => 100, 'is_available' => true],
-            ['category_id' => 3, 'name' => 'Kentang Goreng', 'description' => 'Kentang goreng crispy', 'price' => 15000, 'cost' => 6000, 'stock' => 80, 'is_available' => true],
-            ['category_id' => 4, 'name' => 'Es Krim', 'description' => 'Es krim vanilla', 'price' => 12000, 'cost' => 5000, 'stock' => 60, 'is_available' => true],
+        // Create Menus
+        $menus = [
+            ['MNU0000001', 'Nasi Goreng', 25000.0, 'CAT0000001'],
+            ['MNU0000002', 'Mie Goreng', 20000.0, 'CAT0000001'],
+            ['MNU0000003', 'Ayam Bakar', 30000.0, 'CAT0000001'],
+            ['MNU0000004', 'Es Teh Manis', 5000.0, 'CAT0000002'],
+            ['MNU0000005', 'Es Jeruk', 8000.0, 'CAT0000002'],
+            ['MNU0000006', 'Kopi Hitam', 10000.0, 'CAT0000002'],
+            ['MNU0000007', 'Kentang Goreng', 15000.0, 'CAT0000003'],
+            ['MNU0000008', 'Es Krim', 12000.0, 'CAT0000004'],
         ];
 
-        foreach ($products as $product) {
-            Product::create($product);
+        foreach ($menus as [$id, $name, $price, $categoryId]) {
+            Menu::updateOrCreate(
+                ['MenuID' => $id],
+                ['Name' => $name, 'Price' => $price, 'CategoryID' => $categoryId]
+            );
         }
 
-        // Create Tables
-        for ($i = 1; $i <= 10; $i++) {
-            RestaurantTable::create([
-                'table_number' => 'T' . str_pad($i, 2, '0', STR_PAD_LEFT),
-                'capacity' => ($i % 3 == 0) ? 6 : (($i % 2 == 0) ? 2 : 4),
-                'status' => 'available',
-            ]);
+        // Create supplier
+        Supplier::updateOrCreate(
+            ['SupplierID' => 'SUP0000001'],
+            [
+                'CompanyName' => 'Toko Bahan Hosit',
+                'CPName' => 'Petugas Pembelian',
+                'PhoneNumber' => '081234567890',
+                'Description' => 'Supplier bahan pokok dan bahan pelengkap restoran.',
+            ]
+        );
+
+        // Create stock items
+        $stocks = [
+            ['STK0000001', 'Beras', 'gram', 5000.0, 50000.0],
+            ['STK0000002', 'Mie', 'gram', 3000.0, 30000.0],
+            ['STK0000003', 'Daging Ayam', 'gram', 3000.0, 30000.0],
+            ['STK0000004', 'Telur', 'butir', 50.0, 500.0],
+            ['STK0000005', 'Kentang', 'gram', 3000.0, 20000.0],
+            ['STK0000006', 'Minyak Goreng', 'ml', 3000.0, 30000.0],
+            ['STK0000007', 'Teh', 'pcs', 50.0, 500.0],
+            ['STK0000008', 'Gula Pasir', 'gram', 2000.0, 20000.0],
+            ['STK0000009', 'Jeruk', 'butir', 20.0, 200.0],
+            ['STK0000010', 'Kopi Bubuk', 'gram', 500.0, 5000.0],
+            ['STK0000011', 'Es Batu', 'pcs', 200.0, 5000.0],
+            ['STK0000012', 'Es Krim', 'pcs', 20.0, 300.0],
+        ];
+
+        foreach ($stocks as $index => [$id, $name, $unit, $minimum, $initialQuantity]) {
+            Stock::updateOrCreate(
+                ['StockID' => $id],
+                ['Name' => $name, 'Unit' => $unit, 'MinStock' => $minimum]
+            );
+
+            StockBatch::updateOrCreate(
+                ['BatchID' => 'BAT' . str_pad((string) ($index + 1), 7, '0', STR_PAD_LEFT)],
+                [
+                    'StockID' => $id,
+                    'InitialQuantity' => $initialQuantity,
+                    'SupplierID' => 'SUP0000001',
+                    'PurchasePrice' => 0.0,
+                    'InDate' => now()->toDateString(),
+                    'ExpDate' => now()->addMonths(6)->toDateString(),
+                ]
+            );
         }
+
+        // Recipe: [menu ID, stock ID, quantity per 1 menu]
+        $recipes = [
+            ['MNU0000001', 'STK0000001', 200.0], // Nasi Goreng - beras
+            ['MNU0000001', 'STK0000003', 100.0], // Daging ayam
+            ['MNU0000001', 'STK0000004', 1.0],   // Telur
+            ['MNU0000001', 'STK0000006', 30.0],  // Minyak
+            ['MNU0000002', 'STK0000002', 150.0], // Mie Goreng - mie
+            ['MNU0000002', 'STK0000003', 80.0],
+            ['MNU0000002', 'STK0000004', 1.0],
+            ['MNU0000002', 'STK0000006', 30.0],
+            ['MNU0000003', 'STK0000003', 200.0], // Ayam Bakar
+            ['MNU0000003', 'STK0000006', 20.0],
+            ['MNU0000004', 'STK0000007', 1.0],   // Es Teh
+            ['MNU0000004', 'STK0000008', 30.0],
+            ['MNU0000004', 'STK0000011', 1.0],
+            ['MNU0000005', 'STK0000009', 2.0],   // Es Jeruk
+            ['MNU0000005', 'STK0000008', 30.0],
+            ['MNU0000005', 'STK0000011', 1.0],
+            ['MNU0000006', 'STK0000010', 15.0],  // Kopi Hitam
+            ['MNU0000006', 'STK0000011', 1.0],
+            ['MNU0000006', 'STK0000008', 20.0],
+            ['MNU0000007', 'STK0000005', 150.0], // Kentang Goreng
+            ['MNU0000007', 'STK0000006', 30.0],
+            ['MNU0000008', 'STK0000012', 1.0],   // Es Krim
+        ];
+
+        foreach ($recipes as $index => [$menuId, $stockId, $quantity]) {
+            Recipe::updateOrCreate(
+                ['RecipeID' => 'REC' . str_pad((string) ($index + 1), 7, '0', STR_PAD_LEFT)],
+                [
+                    'MenuID' => $menuId,
+                    'StockID' => $stockId,
+                    'Quantity' => $quantity,
+                ]
+            );
+        }
+
+        $this->call(DummyTransactionSeeder::class);
     }
 }

@@ -191,5 +191,8 @@
     <a href="{{ route('reports.expenses', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-outline-primary">
         <i class="bi bi-cash-stack"></i> Detail Pengeluaran
     </a>
+    <a href="{{ route('reports.stock-prediction') }}" class="btn btn-outline-primary">
+        <i class="bi bi-boxes"></i> Prediksi Stok
+    </a>
 </div>
 @endsection

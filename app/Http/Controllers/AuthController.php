@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -17,13 +19,21 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $validated = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
+        $user = User::where('Email', $validated['email'])->first();
+
+        if ($user && $user->Password && Hash::check($validated['password'], $user->Password)) {
+            Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
+
+            if ($user->isStockist()) {
+                return redirect()->route('transactions.index');
+            }
+
             return redirect()->intended('dashboard');
         }
 

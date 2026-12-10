@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'stock-access' => \App\Http\Middleware\StockAccessMiddleware::class,
+            'kasir-access' => \App\Http\Middleware\KasirAccessMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Product extends Model
+class Product extends Menu
 {
     protected $fillable = [
         'category_id',
@@ -22,9 +22,29 @@ class Product extends Model
         'is_available' => 'boolean',
     ];
 
+    public function getIdAttribute()
+    {
+        return $this->getRawOriginal('MenuID');
+    }
+
+    public function getNameAttribute(): ?string
+    {
+        return $this->getRawOriginal('Name');
+    }
+
+    public function getPriceAttribute(): float
+    {
+        return (float) $this->getRawOriginal('Price');
+    }
+
+    public function getCategoryIdAttribute()
+    {
+        return $this->getRawOriginal('CategoryID');
+    }
+
     public function category()
     {
-        return $this->belongsTo(Category::class);
+        return parent::category();
     }
 
     public function transactionItems()
