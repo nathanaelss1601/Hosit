@@ -27,14 +27,14 @@ class AuthController extends Controller
         $user = User::where('Email', $validated['email'])->first();
 
         if ($user && $user->Password && Hash::check($validated['password'], $user->Password)) {
-            Auth::login($user, $request->boolean('remember'));
+            Auth::login($user, false);
             $request->session()->regenerate();
 
             if ($user->isStockist()) {
                 return redirect()->route('transactions.index');
             }
 
-            return redirect()->intended('dashboard');
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors([

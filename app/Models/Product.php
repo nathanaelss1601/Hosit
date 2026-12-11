@@ -9,17 +9,11 @@ class Product extends Menu
     protected $fillable = [
         'category_id',
         'name',
-        'description',
         'price',
-        'cost',
-        'image',
-        'is_available',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
-        'cost' => 'decimal:2',
-        'is_available' => 'boolean',
     ];
 
     public function getIdAttribute()

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -27,16 +26,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'category_id' => 'nullable|exists:Categories,CategoryId',
             'name' => 'required|string|max:150',
-            'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|max:2048',
-            'is_available' => 'boolean',
         ]);
-
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = $path;
-        }
 
         Product::create($validated);
 
@@ -64,20 +55,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'category_id' => 'nullable|exists:Categories,CategoryId',
             'name' => 'required|string|max:150',
-            'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|max:2048',
-            'is_available' => 'boolean',
         ]);
-
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-            
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = $path;
-        }
 
         $product->update($validated);
 
@@ -88,10 +67,6 @@ class ProductController extends Controller
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
-
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
 
         $product->delete();
 

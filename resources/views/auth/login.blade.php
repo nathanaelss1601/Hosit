@@ -208,13 +208,6 @@
                         </div>
                     </div>
                     
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
-                        <label class="form-check-label" for="remember">
-                            Ingat Saya
-                        </label>
-                    </div>
-                    
                     <button type="submit" class="btn btn-login">
                         <i class="bi bi-box-arrow-in-right"></i> Login
                     </button>

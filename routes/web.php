@@ -63,7 +63,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/recipes/{menu}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
         Route::put('/recipes/{menu}', [RecipeController::class, 'update'])->name('recipes.update');
         Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->name('recipes.destroy');
-
+  
         // Product routes
         Route::resource('products', ProductController::class);
 

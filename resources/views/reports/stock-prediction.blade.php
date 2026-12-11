@@ -107,8 +107,6 @@
                         <th class="text-end">Stok Proyeksi</th>
                         <th class="text-end">Hari Menuju Min</th>
                         <th class="text-end">Saran Restok</th>
-                        <th class="text-end">Slope (a)</th>
-                        <th class="text-end">R²</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -136,12 +134,6 @@
                             <td class="text-end {{ $row['suggested_reorder_qty'] > 0 ? 'text-danger fw-semibold' : 'text-success' }}">
                                 {{ number_format($row['suggested_reorder_qty'], 2, ',', '.') }} {{ $row['unit'] }}
                             </td>
-                            <td class="text-end">
-                                {{ number_format($row['linear_slope'], 4, ',', '.') }}
-                            </td>
-                            <td class="text-end">
-                                {{ number_format($row['r_squared'], 4, ',', '.') }}
-                            </td>
                             <td>
                                 @if($row['status'] === 'kritis')
                                     <span class="badge bg-danger">Kritis</span>
@@ -154,17 +146,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-4">Belum ada data stok untuk diprediksi.</td>
+                            <td colspan="9" class="text-center text-muted py-4">Belum ada data stok untuk diprediksi.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-</div>
-
-<div class="alert alert-light border mt-3 mb-0">
-    <strong><i class="bi bi-calculator"></i> Metode:</strong>
-    Regresi Linear <code>y = ax + b</code>. Nilai <code>R²</code> menunjukkan seberapa baik tren pemakaian dijelaskan oleh model.
 </div>
 @endsection
