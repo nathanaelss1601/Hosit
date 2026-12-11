@@ -180,6 +180,7 @@
             background: white;
             border-radius: 12px;
             padding: 20px;
+            min-height: 140px;
             box-shadow: 0 4px 15px rgba(230, 194, 0, 0.2);
             transition: all 0.3s;
         }
@@ -189,24 +190,42 @@
             box-shadow: 0 6px 20px rgba(230, 194, 0, 0.3);
         }
         
+        .stat-card .d-flex {
+            min-height: 60px;
+        }
+        
         .stat-card .icon {
             width: 60px;
             height: 60px;
+            flex: 0 0 60px;
             background: linear-gradient(135deg, var(--primary-yellow), var(--dark-yellow));
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
             color: var(--text-dark);
             box-shadow: 0 3px 10px rgba(230, 194, 0, 0.3);
         }
         
+        .stat-card .icon i {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            line-height: 1;
+        }
+        
         .stat-card .value {
-            font-size: 2rem;
+            max-width: 100%;
+            font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+            line-height: 1.15;
             font-weight: 700;
             color: var(--text-dark);
             margin: 10px 0 5px 0;
+            overflow-wrap: anywhere;
+            word-break: normal;
         }
         
         .stat-card .label {

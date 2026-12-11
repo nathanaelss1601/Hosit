@@ -47,7 +47,7 @@
             <div class="col-12">
                 <div class="text-muted small">Deskripsi</div>
                 <div class="p-3 rounded" style="background-color: #fffdf4; border: 1px solid #ffe08a;">
-                    {{ $expense->description }}
+                    {{ $expense->description ?: '-' }}
                 </div>
             </div>
         </div>

@@ -12,7 +12,14 @@ class Expense extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    protected $fillable = ['ExpenseID', 'UserID', 'Category', 'ExpenseDate', 'Amount', 'Description', 'user_id', 'category', 'description', 'amount', 'expense_date'];
+    protected $fillable = [
+        'ExpenseID',
+        'UserID',
+        'Category',
+        'ExpenseDate',
+        'Amount',
+        'Description',
+    ];
 
     protected $casts = [
         'Amount' => 'float',
@@ -24,6 +31,11 @@ class Expense extends Model
         return $this->belongsTo(User::class, 'UserID', 'UserID');
     }
 
+    public function getIdAttribute(): ?string
+    {
+        return $this->getAttribute('ExpenseID');
+    }
+
     public function getAmountAttribute(): float
     {
         return (float) $this->getAttributeFromArray('Amount');
@@ -31,7 +43,13 @@ class Expense extends Model
 
     public function getExpenseDateAttribute()
     {
-        return $this->getAttribute('ExpenseDate');
+        $value = $this->getRawOriginal('ExpenseDate');
+
+        if (!$value) {
+            return null;
+        }
+
+        return \Carbon\Carbon::parse($value);
     }
 
     public function getCategoryAttribute(): ?string
@@ -44,29 +62,9 @@ class Expense extends Model
         return $this->getAttributeFromArray('Description');
     }
 
-    public function setUserIdAttribute($value): void
+    public function getReceiptImageUrlAttribute(): ?string
     {
-        $this->attributes['UserID'] = $value;
-    }
-
-    public function setCategoryAttribute($value): void
-    {
-        $this->attributes['Category'] = $value;
-    }
-
-    public function setDescriptionAttribute($value): void
-    {
-        $this->attributes['Description'] = $value;
-    }
-
-    public function setAmountAttribute($value): void
-    {
-        $this->attributes['Amount'] = $value;
-    }
-
-    public function setExpenseDateAttribute($value): void
-    {
-        $this->attributes['ExpenseDate'] = $value;
+        return null;
     }
 
     public static function getCategories()

@@ -11,7 +11,7 @@ class ExpenseController extends Controller
     public function index()
     {
         $expenses = Expense::with('user')
-            ->orderBy('expense_date', 'desc')
+            ->orderBy('ExpenseDate', 'desc')
             ->paginate(20);
         
         $categories = Expense::getCategories();
@@ -29,21 +29,19 @@ class ExpenseController extends Controller
     {
         $validated = $request->validate([
             'category' => 'required|string',
-            'description' => 'required|string',
+            'description' => 'nullable|string',
             'amount' => 'required|numeric|min:0',
             'expense_date' => 'required|date',
             'receipt_image' => 'nullable|image|max:2048', // Max 2MB
         ]);
 
-        $validated['user_id'] = auth()->id();
-
-        // Handle image upload
-        if ($request->hasFile('receipt_image')) {
-            $path = $request->file('receipt_image')->store('receipts', 'public');
-            $validated['receipt_image'] = $path;
-        }
-
-        Expense::create($validated);
+        Expense::create([
+            'UserID' => auth()->id(),
+            'Category' => $validated['category'],
+            'ExpenseDate' => $validated['expense_date'],
+            'Amount' => $validated['amount'],
+            'Description' => trim((string) ($validated['description'] ?? '')),
+        ]);
 
         return redirect()->route('expenses.index')
             ->with('success', 'Pengeluaran berhasil ditambahkan!');
@@ -79,24 +77,18 @@ class ExpenseController extends Controller
 
         $validated = $request->validate([
             'category' => 'required|string',
-            'description' => 'required|string',
+            'description' => 'nullable|string',
             'amount' => 'required|numeric|min:0',
             'expense_date' => 'required|date',
             'receipt_image' => 'nullable|image|max:2048',
         ]);
 
-        // Handle image upload
-        if ($request->hasFile('receipt_image')) {
-            // Delete old image
-            if ($expense->receipt_image) {
-                Storage::disk('public')->delete($expense->receipt_image);
-            }
-            
-            $path = $request->file('receipt_image')->store('receipts', 'public');
-            $validated['receipt_image'] = $path;
-        }
-
-        $expense->update($validated);
+        $expense->update([
+            'Category' => $validated['category'],
+            'ExpenseDate' => $validated['expense_date'],
+            'Amount' => $validated['amount'],
+            'Description' => trim((string) ($validated['description'] ?? '')),
+        ]);
 
         return redirect()->route('expenses.index')
             ->with('success', 'Pengeluaran berhasil diupdate!');

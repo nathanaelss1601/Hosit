@@ -39,7 +39,7 @@
                             <td>
                                 <span class="badge bg-warning text-dark">{{ $expense->category }}</span>
                             </td>
-                            <td>{{ $expense->description }}</td>
+                            <td>{{ $expense->description ?: '-' }}</td>
                             <td class="text-danger fw-semibold">Rp {{ number_format($expense->amount, 0, ',', '.') }}</td>
                             <td>{{ $expense->user->name ?? '-' }}</td>
                             <td>

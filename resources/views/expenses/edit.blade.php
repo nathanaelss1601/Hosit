@@ -61,8 +61,8 @@
                 </div>
 
                 <div class="col-12">
-                    <label for="description" class="form-label">Deskripsi</label>
-                    <textarea id="description" name="description" rows="4" class="form-control @error('description') is-invalid @enderror" required>{{ old('description', $expense->description) }}</textarea>
+                    <label for="description" class="form-label">Deskripsi (opsional)</label>
+                    <textarea id="description" name="description" rows="4" class="form-control @error('description') is-invalid @enderror">{{ old('description', $expense->description) }}</textarea>
                     @error('description')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
